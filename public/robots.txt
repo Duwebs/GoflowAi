@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://goflowai.vercel.app/sitemap-index.xml
+Sitemap: https://goflowaiblog.vercel.app/sitemap-index.xml
