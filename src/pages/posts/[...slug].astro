@@ -1,0 +1,34 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: post,
+  }));
+}
+
+const post = Astro.props;
+const { Content } = await post.render();
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  image={post.data.image}
+  type="article"
+  pubDate={post.data.pubDate}
+>
+  <article class="article">
+    <div class="post-meta">
+      {post.data.pubDate.toISOString().split('T')[0]} &bull; {post.data.tags.join(' · ')}
+    </div>
+    <h1>{post.data.title}</h1>
+    {post.data.image && (
+      <img src={post.data.image} alt={post.data.title} class="article-hero-img" />
+    )}
+    <Content />
+  </article>
+</BaseLayout>

@@ -1,0 +1,42 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const posts = (await getCollection('blog')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+---
+
+<BaseLayout
+  title="Home"
+  description="GoflowAi — Daily trending AI tools, automation workflows, and practical productivity guides."
+>
+  <section class="hero">
+    <span class="hero-badge">Updated Daily &bull; AI &amp; Automation</span>
+    <h1>Master AI Workflows.<br />Save Hours Every Day.</h1>
+    <p>
+      Curated, practical guides on trending AI tools, no-code automation, and high-leverage productivity systems.
+    </p>
+  </section>
+
+  <section class="posts-grid">
+    {posts.map((post) => (
+      <article class="post-card">
+        {post.data.image && (
+          <a href={`/posts/${post.slug}`}>
+            <img src={post.data.image} alt={post.data.title} class="post-card-img" loading="lazy" />
+          </a>
+        )}
+        <div class="post-card-body">
+          <div class="post-meta">
+            {post.data.pubDate.toISOString().split('T')[0]} &bull; {post.data.tags.join(' · ')}
+          </div>
+          <h2>
+            <a href={`/posts/${post.slug}`}>{post.data.title}</a>
+          </h2>
+          <p>{post.data.description}</p>
+        </div>
+      </article>
+    ))}
+  </section>
+</BaseLayout>
