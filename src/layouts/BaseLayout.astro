@@ -24,6 +24,7 @@ const ogImage = new URL(image, Astro.site);
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title} | GoflowAi</title>
     <meta name="description" content={description} />
     <meta name="robots" content="index, follow" />
@@ -59,7 +60,11 @@ const ogImage = new URL(image, Astro.site);
     <header class="site-header">
       <div class="container header-inner">
         <a href="/" class="brand">
-          <span class="brand-dot"></span>
+          <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="#111111" stroke="#262626" stroke-width="1.5"/>
+            <path d="M21.5 11.5C19.9 9.6 17.6 8.5 15 8.5C10.3 8.5 6.5 12.3 6.5 17C6.5 21.7 10.3 25.5 15 25.5C19.2 25.5 22.6 22.5 23.3 18.5H16" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="23.5" cy="14" r="2.25" fill="#38BDF8"/>
+          </svg>
           <span>GoflowAi</span>
         </a>
         <nav class="nav">
