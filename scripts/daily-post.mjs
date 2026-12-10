@@ -48,7 +48,26 @@ faqs:
 (Full markdown article body here)
 `;
 
+async function pickModel() {
+  const res = await fetch('https://api.groq.com/openai/v1/models', {
+    headers: { Authorization: `Bearer ${API_KEY}` },
+  });
+  if (!res.ok) throw new Error(`Failed to list Groq models: ${res.status}`);
+  const { data = [] } = await res.json();
+  const chatModels = data
+    .map((m) => m.id)
+    .filter((id) => !/whisper|guard|tts|audio|vision|embed/i.test(id));
+  const preferred =
+    chatModels.find((id) => /llama.*70b|qwen.*32b/i.test(id)) ||
+    chatModels.find((id) => /llama|qwen|mixtral|gemma/i.test(id)) ||
+    chatModels[0];
+  if (!preferred) throw new Error('No available Groq chat models found.');
+  console.log(`Using Groq model: ${preferred}`);
+  return preferred;
+}
+
 async function main() {
+  const model = await pickModel();
   const url = 'https://api.groq.com/openai/v1/chat/completions';
   const res = await fetch(url, {
     method: 'POST',
@@ -57,7 +76,7 @@ async function main() {
       Authorization: `Bearer ${API_KEY}`,
     },
     body: JSON.stringify({
-      model: 'llama-3.3-70b-versatile',
+      model,
       messages: [{ role: 'user', content: prompt }],
       temperature: 0.7,
     }),
