@@ -95,6 +95,15 @@ async function main() {
     throw new Error('Generated output did not start with YAML frontmatter.');
   }
 
+  // Ensure image always points to an existing file in public/images/
+  const validImages = [
+    '/images/ai-workflow-tools.jpg',
+    '/images/no-code-ai-automation.jpg',
+    '/images/ai-browser-agents.jpg',
+  ];
+  const chosenImage = validImages[existingFiles.length % validImages.length];
+  md = md.replace(/^image:\s*.*$/m, `image: "${chosenImage}"`);
+
   const titleMatch = md.match(/^title:\s*["']?(.+?)["']?\s*$/m);
   const rawTitle = titleMatch ? titleMatch[1] : `ai-workflow-${today}`;
   const slug = rawTitle

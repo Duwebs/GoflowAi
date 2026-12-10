@@ -3,7 +3,7 @@ title: "Mastering Microsoft Copilot Studio: Build Custom AI Agents for Your Team
 description: "Stop paying for expensive custom software. Learn how to build powerful, no-code AI agents with Microsoft Copilot Studio to automate workflows and boost team productivity in 2026."
 pubDate: 2026-12-10
 tags: ["AI Agents", "Microsoft Copilot", "No-Code Automation", "Productivity"]
-image: "/images/copilot-studio-custom-agents.jpg"
+image: "/images/ai-browser-agents.jpg"
 faqs:
   - question: "Is Microsoft Copilot Studio free to use?"
     answer: "Copilot Studio offers a free trial for new users. While the core platform requires a license, you can build and test basic agents during the trial period before committing to an enterprise subscription."
