@@ -5,6 +5,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 const posts = (await getCollection('blog')).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
+
+const allTags = Array.from(
+  new Set(posts.flatMap((post) => post.data.tags))
+).sort();
 ---
 
 <BaseLayout
@@ -19,9 +23,30 @@ const posts = (await getCollection('blog')).sort(
     </p>
   </section>
 
-  <section class="posts-grid">
+  <section class="controls">
+    <input
+      type="search"
+      id="searchInput"
+      class="search-input"
+      placeholder="Search AI tools, agents, workflows..."
+      aria-label="Search articles"
+    />
+    <div class="tag-pills" id="tagPills">
+      <button class="tag-pill active" data-tag="all">All</button>
+      {allTags.map((tag) => (
+        <button class="tag-pill" data-tag={tag}>{tag}</button>
+      ))}
+    </div>
+  </section>
+
+  <section class="posts-grid" id="postsGrid">
     {posts.map((post) => (
-      <article class="post-card">
+      <article
+        class="post-card"
+        data-title={post.data.title.toLowerCase()}
+        data-desc={post.data.description.toLowerCase()}
+        data-tags={post.data.tags.join(',').toLowerCase()}
+      >
         {post.data.image && (
           <a href={`/posts/${post.slug}`}>
             <img src={post.data.image} alt={post.data.title} class="post-card-img" loading="lazy" />
@@ -39,4 +64,64 @@ const posts = (await getCollection('blog')).sort(
       </article>
     ))}
   </section>
+
+  <div id="emptyState" class="empty-state" style="display: none;">
+    <p>No articles match your search.</p>
+    <button id="resetFilters" class="reset-btn">Reset Filters</button>
+  </div>
+
+  <script>
+    const searchInput = document.getElementById('searchInput') as HTMLInputElement;
+    const tagPills = document.querySelectorAll('.tag-pill');
+    const cards = document.querySelectorAll('.post-card') as NodeListOf<HTMLElement>;
+    const emptyState = document.getElementById('emptyState') as HTMLElement;
+    const resetBtn = document.getElementById('resetFilters') as HTMLElement;
+
+    let activeTag = 'all';
+    let debounceTimer: number;
+
+    function filterPosts() {
+      const query = searchInput.value.trim().toLowerCase();
+      let visibleCount = 0;
+
+      cards.forEach((card) => {
+        const title = card.dataset.title || '';
+        const desc = card.dataset.desc || '';
+        const tags = card.dataset.tags || '';
+
+        const matchesSearch = !query || title.includes(query) || desc.includes(query) || tags.includes(query);
+        const matchesTag = activeTag === 'all' || tags.split(',').includes(activeTag.toLowerCase());
+
+        if (matchesSearch && matchesTag) {
+          card.style.display = '';
+          visibleCount++;
+        } else {
+          card.style.display = 'none';
+        }
+      });
+
+      emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+    }
+
+    searchInput?.addEventListener('input', () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = window.setTimeout(filterPosts, 200);
+    });
+
+    tagPills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        tagPills.forEach((p) => p.classList.remove('active'));
+        pill.classList.add('active');
+        activeTag = (pill as HTMLElement).dataset.tag || 'all';
+        filterPosts();
+      });
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      searchInput.value = '';
+      activeTag = 'all';
+      tagPills.forEach((p) => p.classList.toggle('active', (p as HTMLElement).dataset.tag === 'all'));
+      filterPosts();
+    });
+  </script>
 </BaseLayout>

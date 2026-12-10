@@ -6,12 +6,20 @@ export async function getStaticPaths() {
   const posts = await getCollection('blog');
   return posts.map((post) => ({
     params: { slug: post.slug },
-    props: post,
+    props: { post, allPosts: posts },
   }));
 }
 
-const post = Astro.props;
+const { post, allPosts } = Astro.props;
 const { Content } = await post.render();
+
+const words = post.body.trim().split(/\s+/).length;
+const readingTime = Math.max(1, Math.ceil(words / 200));
+
+const relatedPosts = allPosts
+  .filter((p) => p.slug !== post.slug)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 2);
 ---
 
 <BaseLayout
@@ -24,7 +32,7 @@ const { Content } = await post.render();
 >
   <article class="article">
     <div class="post-meta">
-      {post.data.pubDate.toISOString().split('T')[0]} &bull; {post.data.tags.join(' · ')}
+      {post.data.pubDate.toISOString().split('T')[0]} &bull; {readingTime} min read &bull; {post.data.tags.join(' · ')}
     </div>
     <h1>{post.data.title}</h1>
     {post.data.image && (
@@ -32,4 +40,18 @@ const { Content } = await post.render();
     )}
     <Content />
   </article>
+
+  {relatedPosts.length > 0 && (
+    <section class="related-section">
+      <h2 class="related-heading">Continue Reading</h2>
+      <div class="related-grid">
+        {relatedPosts.map((rp) => (
+          <a href={`/posts/${rp.slug}`} class="related-card">
+            <div class="post-meta">{rp.data.pubDate.toISOString().split('T')[0]}</div>
+            <h3>{rp.data.title}</h3>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
 </BaseLayout>
