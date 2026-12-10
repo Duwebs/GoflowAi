@@ -1,9 +1,9 @@
 import fs from 'fs';
 import path from 'path';
 
-const API_KEY = process.env.GEMINI_API_KEY;
+const API_KEY = process.env.GROQ_API_KEY;
 if (!API_KEY) {
-  console.error('Missing GEMINI_API_KEY environment variable.');
+  console.error('Missing GROQ_API_KEY environment variable.');
   process.exit(1);
 }
 
@@ -49,24 +49,27 @@ faqs:
 `;
 
 async function main() {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${API_KEY}`;
+  const url = 'https://api.groq.com/openai/v1/chat/completions';
   const res = await fetch(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${API_KEY}`,
+    },
     body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      tools: [{ google_search: {} }],
-      generationConfig: { temperature: 0.7 },
+      model: 'llama-3.3-70b-versatile',
+      messages: [{ role: 'user', content: prompt }],
+      temperature: 0.7,
     }),
   });
 
   if (!res.ok) {
     const errText = await res.text();
-    throw new Error(`Gemini API error ${res.status}: ${errText}`);
+    throw new Error(`Groq API error ${res.status}: ${errText}`);
   }
 
   const data = await res.json();
-  let md = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  let md = data?.choices?.[0]?.message?.content || '';
   md = md.replace(/^```markdown\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
 
   if (!md.startsWith('---')) {

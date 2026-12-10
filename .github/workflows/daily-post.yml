@@ -23,7 +23,7 @@ jobs:
 
       - name: Generate daily trending SEO post
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: node scripts/daily-post.mjs
 
       - name: Commit and push new post
