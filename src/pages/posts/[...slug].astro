@@ -11,15 +11,19 @@ export async function getStaticPaths() {
 }
 
 const { post, allPosts } = Astro.props;
-const { Content } = await post.render();
+const { Content, headings } = await post.render();
 
 const words = post.body.trim().split(/\s+/).length;
 const readingTime = Math.max(1, Math.ceil(words / 200));
+
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
 const relatedPosts = allPosts
   .filter((p) => p.slug !== post.slug)
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
   .slice(0, 2);
+
+const postUrl = new URL(`/posts/${post.slug}`, Astro.site).toString();
 ---
 
 <BaseLayout
@@ -38,7 +42,44 @@ const relatedPosts = allPosts
     {post.data.image && (
       <img src={post.data.image} alt={post.data.title} class="article-hero-img" />
     )}
+
+    {tocHeadings.length > 0 && (
+      <nav class="toc-box" aria-label="Table of Contents">
+        <div class="toc-title">In This Guide</div>
+        <ul class="toc-list">
+          {tocHeadings.map((h) => (
+            <li class={h.depth === 3 ? 'toc-sub' : ''}>
+              <a href={`#${h.slug}`}>{h.text}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+
     <Content />
+
+    <div class="share-bar">
+      <span class="share-label">Share this guide:</span>
+      <div class="share-actions">
+        <button id="copyLinkBtn" class="share-btn" data-url={postUrl}>Copy Link</button>
+        <a
+          href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(post.data.title)}&url=${encodeURIComponent(postUrl)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="share-btn"
+        >
+          Share on X
+        </a>
+        <a
+          href={`https://wa.me/?text=${encodeURIComponent(`${post.data.title} — ${postUrl}`)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="share-btn"
+        >
+          WhatsApp
+        </a>
+      </div>
+    </div>
   </article>
 
   {relatedPosts.length > 0 && (
@@ -54,4 +95,21 @@ const relatedPosts = allPosts
       </div>
     </section>
   )}
+
+  <script>
+    const copyBtn = document.getElementById('copyLinkBtn');
+    copyBtn?.addEventListener('click', async () => {
+      const url = copyBtn.getAttribute('data-url') || window.location.href;
+      try {
+        await navigator.clipboard.writeText(url);
+        const orig = copyBtn.textContent;
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => {
+          copyBtn.textContent = orig;
+        }, 2000);
+      } catch {
+        // Fallback ignored
+      }
+    });
+  </script>
 </BaseLayout>
